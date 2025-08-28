@@ -1,0 +1,40 @@
+{
+  "mcpServers": {
+    "dart": {
+      "command": "dart",
+      "args": ["mcp-server"],
+      "env": {
+        "DART_PROJECT_ROOT": "."
+      }
+    },
+    "gemini-cli": {
+      "command": "bunx",
+      "args": ["-y", "gemini-mcp-tool"]
+    },
+    "git": {
+      "command": "uvx",
+      "args": ["mcp-server-git"]
+    },
+    "sequential-thinking": {
+      "command": "bunx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-sequential-thinking"
+      ]
+    },
+    "sqlite": {
+      "command": "bunx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-sqlite"
+      ]
+    },
+    "openapi": {
+      "command": "bunx",
+      "args": [
+        "-y",
+        "snaggle-ai/openapi-mcp-server"
+      ]
+    }
+  }
+}

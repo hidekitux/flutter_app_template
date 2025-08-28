@@ -1,0 +1,6 @@
+#include "Generated.xcconfig"
+FLUTTER_TARGET=lib/main_staging.dart
+BUNDLE_NAME={{app_name}} Staging
+BUNDLE_DISPLAY_NAME={{app_name}} Staging
+BUNDLE_ID_SUFFIX=.stg
+FLUTTER_BUILD_MODE=release

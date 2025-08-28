@@ -1,0 +1,16 @@
+# very_good_analysis準拠の厳格なコード品質基準
+include: package:very_good_analysis/analysis_options.yaml
+
+analyzer:
+  exclude:
+    - "**/*.g.dart"
+    - "**/*.freezed.dart"
+    - "**/*.gr.dart"
+    - build/**
+    - lib/generated_plugin_registrant.dart
+
+linter:
+  rules:
+    # プロジェクト固有の調整
+    public_member_api_docs: false
+    lines_longer_than_80_chars: false

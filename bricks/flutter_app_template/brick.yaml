@@ -1,0 +1,35 @@
+name: flutter_app_template
+description: 個人開発者向けBattery-included Flutterテンプレート
+version: 1.0.0+1
+environment:
+  mason: ">=0.1.0-dev <1.0.0"
+
+vars:
+  app_name:
+    type: string
+    description: アプリの表示名
+    default: "Flutter App Template"
+    prompt: アプリの表示名を入力してください
+
+  package_name:
+    type: string
+    description: パッケージ名（snake_case）
+    default: "flutter_app_template"
+    prompt: パッケージ名を入力してください（例：my_awesome_app）
+
+  organization:
+    type: string
+    description: 組織ドメイン（逆DNS形式、例：com.example）
+    default: "com.example"
+    prompt: 組織ドメインを入力してください（例：com.example）
+
+  description:
+    type: string
+    description: アプリの説明
+    default: "個人開発者向けBattery-included Flutterテンプレート"
+    prompt: アプリの説明を入力してください
+
+# Mason hooks are not fully supported yet
+# Manual steps after generation:
+# 1. Create package directory: mkdir -p android/app/src/main/kotlin/[org]/[package]
+# 2. Move MainActivity.kt to the correct location

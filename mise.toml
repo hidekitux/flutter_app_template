@@ -1,0 +1,188 @@
+[tools]
+flutter = "3.35.1"
+dart = "latest"
+bun = "latest"
+
+# ===== 日常開発フロー =====
+
+[tasks.setup]
+description = "🚀 初回プロジェクトセットアップ"
+run = [
+    "echo '🚀 Flutter App Template セットアップ開始...'",
+    "flutter doctor -v",
+    "flutter pub get",
+    "dart pub run build_runner build --delete-conflicting-outputs",
+    "bun install -g firebase-tools",
+    "echo '✅ セットアップ完了！'",
+    "echo ''",
+    "echo '📌 次のステップ:'",
+    "echo '  mise run dev     # 開発サーバー起動'",
+    "echo '  mise run gen     # コード生成'",
+    "echo '  mise run test    # テスト実行'",
+]
+
+[tasks.dev]
+description = "🏃 開発サーバー起動"
+run = [
+    "echo '🏃 開発サーバーを起動しています...'",
+    "flutter run",
+]
+
+[tasks.dev-web]
+description = "🌐 Web開発サーバー起動"
+run = [
+    "echo '🌐 Web開発サーバーを起動しています...'",
+    "flutter run -d chrome",
+]
+
+[tasks.gen]
+description = "🔨 コード生成実行"
+run = [
+    "echo '🔨 コード生成を実行しています...'",
+    "dart pub run build_runner build --delete-conflicting-outputs",
+    "echo '✅ コード生成完了'",
+]
+
+[tasks.fix]
+description = "🔧 コード解析・フォーマット・修正"
+run = [
+    "echo '🔧 コード品質をチェックしています...'",
+    "dart format lib/ test/",
+    "flutter analyze",
+    "echo '✅ コード品質チェック完了'",
+]
+
+[tasks.test]
+description = "🧪 テスト実行（カバレッジ付き）"
+run = [
+    "echo '🧪 テストを実行しています...'",
+    "flutter test --coverage",
+    "echo '📊 カバレッジレポート: coverage/lcov.info'",
+    "echo '💡 ヒント: mise run coverage でHTMLレポート生成'",
+]
+
+# ===== 開発支援 =====
+
+[tasks.watch]
+description = "👀 ファイル変更を監視してコード生成"
+run = [
+    "echo '👀 ファイル監視モードを開始します...'",
+    "echo '💡 ファイルを変更すると自動でコード生成されます'",
+    "dart pub run build_runner watch",
+]
+
+[tasks.coverage]
+description = "📊 HTMLカバレッジレポート生成（要事前テスト実行）"
+run = [
+    "echo '📊 HTMLカバレッジレポートを生成しています...'",
+    "if [ ! -f coverage/lcov.info ]; then echo '⚠️  カバレッジファイルが見つかりません。mise run test を先に実行してください'; exit 1; fi",
+    "genhtml coverage/lcov.info -o coverage/html --ignore-errors source",
+    "echo '✅ HTMLカバレッジレポート: coverage/html/index.html'",
+    "echo '💡 ブラウザで coverage/html/index.html を開いて確認してください'",
+]
+
+# ===== ビルド =====
+
+[tasks.build-android]
+description = "🤖 Android APK/AAB ビルド"
+run = [
+    "echo '🤖 Android版をビルドしています...'",
+    "flutter pub get",
+    "dart pub run build_runner build --delete-conflicting-outputs",
+    "flutter build appbundle --release",
+    "echo '✅ Android App Bundle: build/app/outputs/bundle/release/app-release.aab'",
+]
+
+[tasks.build-ios]
+description = "🍎 iOS IPA ビルド"
+run = [
+    "echo '🍎 iOS版をビルドしています...'",
+    "flutter pub get",
+    "dart pub run build_runner build --delete-conflicting-outputs",
+    "flutter build ipa --release",
+    "echo '✅ iOS IPA: build/ios/ipa/*.ipa'",
+]
+
+[tasks.build-web]
+description = "🌐 Web版ビルド"
+run = [
+    "echo '🌐 Web版をビルドしています...'",
+    "flutter pub get", 
+    "dart pub run build_runner build --delete-conflicting-outputs",
+    "flutter build web --release",
+    "echo '✅ Web版: build/web/'",
+]
+
+# ===== メンテナンス =====
+
+[tasks.clean]
+description = "🧹 プロジェクトクリーンアップ"
+run = [
+    "echo '🧹 プロジェクトをクリーンアップしています...'",
+    "flutter clean",
+    "flutter pub get",
+    "dart pub run build_runner clean",
+    "dart pub run build_runner build --delete-conflicting-outputs",
+    "echo '✅ クリーンアップ完了'",
+]
+
+[tasks.upgrade]
+description = "⬆️  依存関係を最新版に更新"
+run = [
+    "echo '⬆️  依存関係を更新しています...'",
+    "flutter pub upgrade",
+    "dart pub run build_runner clean",
+    "dart pub run build_runner build --delete-conflicting-outputs",
+    "echo '✅ 依存関係更新完了'",
+    "echo '💡 pubspec.yaml の変更内容を確認してください'",
+]
+
+# ===== 外部サービス連携 =====
+
+[tasks.firebase]
+description = "🔥 Firebase プロジェクト設定"
+run = [
+    "echo '🔥 Firebase設定を開始します...'",
+    "firebase login",
+    "firebase init",
+    "echo '✅ Firebase設定完了'",
+    "echo ''",
+    "echo '📌 次のステップ:'",
+    "echo '  1. ios/Runner/GoogleService-Info.plist を配置'",
+    "echo '  2. android/app/google-services.json を配置'",
+    "echo '  3. Firebase Console で Authentication/Firestore を有効化'",
+]
+
+# ===== ヘルプ =====
+
+[tasks.help]
+description = "❓ 使用可能なコマンド一覧"
+run = [
+    "echo '🛠️  Flutter App Template - 使用可能なコマンド'",
+    "echo ''",
+    "echo '📌 日常開発:'",
+    "echo '  setup     初回プロジェクトセットアップ'", 
+    "echo '  dev       開発サーバー起動'",
+    "echo '  gen       コード生成'",
+    "echo '  fix       コード解析・フォーマット'",
+    "echo '  test      テスト実行'",
+    "echo ''",
+    "echo '🔧 開発支援:'",
+    "echo '  watch     ファイル監視でコード生成'",
+    "echo '  coverage  HTMLカバレッジレポート生成'",
+    "echo ''",
+    "echo '📦 ビルド:'",
+    "echo '  build-android  Android APK/AAB'",
+    "echo '  build-ios      iOS IPA'", 
+    "echo '  build-web      Web版'",
+    "echo ''",
+    "echo '🧹 メンテナンス:'",
+    "echo '  clean     クリーンアップ'",
+    "echo '  upgrade   依存関係更新'",
+    "echo ''",
+    "echo '🔥 外部連携:'",
+    "echo '  firebase  Firebase設定'",
+    "echo ''",
+    "echo '❓ ヘルプ:'",
+    "echo '  help      このヘルプを表示'",
+]

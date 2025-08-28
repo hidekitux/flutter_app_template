@@ -1,0 +1,37 @@
+# CODEOWNERS for {{package_name}}
+# These owners will be the default owners for everything in the repo.
+# Unless a later match takes precedence, they will be requested for
+# review when someone opens a pull request.
+
+# Global owners
+* @{{organization}}
+
+# Flutter/Dart files
+*.dart @{{organization}}
+pubspec.yaml @{{organization}}
+pubspec.lock @{{organization}}
+
+# Documentation
+*.md @{{organization}}
+/docs/ @{{organization}}
+
+# CI/CD
+/.github/ @{{organization}}
+
+# Platform specific
+/android/ @{{organization}}
+/ios/ @{{organization}}
+/web/ @{{organization}}
+/windows/ @{{organization}}
+/macos/ @{{organization}}
+/linux/ @{{organization}}
+
+# Test files
+/test/ @{{organization}}
+/integration_test/ @{{organization}}
+
+# Core features
+/lib/core/ @{{organization}}
+/lib/features/todo/ @{{organization}}
+/lib/features/auth/ @{{organization}}
+/lib/features/settings/ @{{organization}}

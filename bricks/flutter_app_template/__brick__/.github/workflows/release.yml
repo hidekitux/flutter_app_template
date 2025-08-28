@@ -1,0 +1,173 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version (e.g., 1.0.0)'
+        required: true
+        type: string
+
+jobs:
+  create-release:
+    name: Create Release
+    runs-on: ubuntu-latest
+    outputs:
+      upload_url: ${{ steps.create_release.outputs.upload_url }}
+      version: ${{ steps.get_version.outputs.version }}
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Get version
+        id: get_version
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            VERSION="${{ github.event.inputs.version }}"
+          else
+            VERSION=${GITHUB_REF#refs/tags/v}
+          fi
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+
+      - name: Generate changelog
+        id: changelog
+        run: |
+          echo "# Release Notes for v${{ steps.get_version.outputs.version }}" > RELEASE_NOTES.md
+          echo "" >> RELEASE_NOTES.md
+          echo "## What's Changed" >> RELEASE_NOTES.md
+          git log --pretty=format:"- %s" $(git describe --tags --abbrev=0 2>/dev/null || echo "")..HEAD >> RELEASE_NOTES.md || echo "- Initial release" >> RELEASE_NOTES.md
+
+      - name: Create Release
+        id: create_release
+        uses: actions/create-release@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: v${{ steps.get_version.outputs.version }}
+          release_name: Release v${{ steps.get_version.outputs.version }}
+          body_path: RELEASE_NOTES.md
+          draft: false
+          prerelease: false
+
+  build-and-upload:
+    name: Build and Upload Assets
+    needs: create-release
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: android
+            artifact_name: app-release.apk
+            asset_name: {{package_name}}-${{ needs.create-release.outputs.version }}-android.apk
+          - os: ubuntu-latest
+            target: android-aab
+            artifact_name: app-release.aab
+            asset_name: {{package_name}}-${{ needs.create-release.outputs.version }}-android.aab
+          - os: macos-latest
+            target: ios
+            artifact_name: Runner.app
+            asset_name: {{package_name}}-${{ needs.create-release.outputs.version }}-ios.zip
+          - os: ubuntu-latest
+            target: web
+            artifact_name: web.zip
+            asset_name: {{package_name}}-${{ needs.create-release.outputs.version }}-web.zip
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Java (Android only)
+        if: matrix.target == 'android' || matrix.target == 'android-aab'
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.0'
+          channel: 'stable'
+          cache: true
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Update version in pubspec.yaml
+        run: |
+          VERSION=${{ needs.create-release.outputs.version }}
+          sed -i.bak "s/^version:.*/version: $VERSION/" pubspec.yaml || sed -i '' "s/^version:.*/version: $VERSION/" pubspec.yaml
+          rm -f pubspec.yaml.bak
+
+      - name: Build Android APK
+        if: matrix.target == 'android'
+        run: |
+          flutter build apk --release --no-tree-shake-icons
+          cp build/app/outputs/flutter-apk/app-release.apk ${{ matrix.artifact_name }}
+
+      - name: Build Android AAB
+        if: matrix.target == 'android-aab'
+        run: |
+          flutter build appbundle --release --no-tree-shake-icons
+          cp build/app/outputs/bundle/release/app-release.aab ${{ matrix.artifact_name }}
+
+      - name: Build iOS
+        if: matrix.target == 'ios'
+        run: |
+          flutter build ios --release --no-codesign
+          cd build/ios/iphoneos
+          zip -r ../../../${{ matrix.artifact_name }} Runner.app
+
+      - name: Build Web
+        if: matrix.target == 'web'
+        run: |
+          flutter build web --release
+          cd build
+          zip -r ../${{ matrix.artifact_name }} web/
+
+      - name: Upload Release Asset
+        uses: actions/upload-release-asset@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          upload_url: ${{ needs.create-release.outputs.upload_url }}
+          asset_path: ./${{ matrix.artifact_name }}
+          asset_name: ${{ matrix.asset_name }}
+          asset_content_type: application/octet-stream
+
+  publish-web:
+    name: Publish Web to GitHub Pages
+    needs: create-release
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.0'
+          channel: 'stable'
+          cache: true
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Build Web
+        run: |
+          flutter build web --release --base-href /${{ github.event.repository.name }}/
+
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./build/web
+          tag_name: v${{ needs.create-release.outputs.version }}
+          tag_message: 'Deployment for version v${{ needs.create-release.outputs.version }}'

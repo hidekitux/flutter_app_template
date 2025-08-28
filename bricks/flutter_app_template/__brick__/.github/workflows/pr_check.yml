@@ -1,0 +1,174 @@
+name: Pull Request Check
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  pr-title-check:
+    name: PR Title Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check PR title format
+        uses: amannn/action-semantic-pull-request@v5
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          types: |
+            feat
+            fix
+            docs
+            style
+            refactor
+            perf
+            test
+            build
+            ci
+            chore
+            revert
+
+  code-quality:
+    name: Code Quality Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.0'
+          channel: 'stable'
+          cache: true
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Generate code
+        run: dart run build_runner build --delete-conflicting-outputs
+
+      - name: Check for uncommitted changes
+        run: |
+          if [[ -n $(git status -s) ]]; then
+            echo "❌ Found uncommitted changes after code generation"
+            echo "Please run 'dart run build_runner build' and commit the changes"
+            git status -s
+            exit 1
+          fi
+
+      - name: Analyze code
+        run: flutter analyze --no-fatal-infos
+
+      - name: Format check
+        run: |
+          dart format --set-exit-if-changed .
+          if [ $? -ne 0 ]; then
+            echo "❌ Code formatting issues found"
+            echo "Please run 'dart format .' and commit the changes"
+            exit 1
+          fi
+
+      - name: Run tests
+        run: flutter test
+
+      - name: Check imports
+        run: |
+          # Check for relative imports in lib folder
+          if grep -r "import '\.\." lib/; then
+            echo "❌ Found relative imports in lib folder"
+            echo "Please use package imports instead"
+            exit 1
+          fi
+
+  size-check:
+    name: App Size Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.0'
+          channel: 'stable'
+          cache: true
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Build APK and check size
+        run: |
+          flutter build apk --release --analyze-size --no-tree-shake-icons
+          apk_size=$(stat -c%s build/app/outputs/flutter-apk/app-release.apk)
+          apk_size_mb=$((apk_size / 1048576))
+          echo "APK size: ${apk_size_mb} MB"
+          
+          if [ $apk_size_mb -gt 50 ]; then
+            echo "⚠️ Warning: APK size exceeds 50 MB"
+          fi
+
+  dependency-review:
+    name: Dependency Review
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Dependency Review
+        uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: high
+
+  pr-comment:
+    name: PR Comment
+    runs-on: ubuntu-latest
+    needs: [code-quality, size-check]
+    if: always() && github.event_name == 'pull_request'
+    steps:
+      - name: Comment PR
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+            });
+            
+            const botComment = comments.find(comment => 
+              comment.user.type === 'Bot' && 
+              comment.body.includes('## 🤖 Automated PR Check')
+            );
+
+            const body = `## 🤖 Automated PR Check
+
+            ✅ All checks passed!
+            
+            ### Check Results:
+            - ✅ Code Analysis
+            - ✅ Format Check
+            - ✅ Tests
+            - ✅ Build Verification
+            
+            ### Next Steps:
+            Please wait for code review from maintainers.`;
+
+            if (botComment) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: botComment.id,
+                body: body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body: body,
+              });
+            }

@@ -1,0 +1,86 @@
+name: {{package_name}}
+description: "{{description}}"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.9.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # State Management
+  flutter_riverpod: ^2.6.1
+  riverpod_annotation: ^2.6.1
+
+  # Routing
+  go_router: ^16.2.0
+
+  # Code Generation Support
+  freezed_annotation: ^2.4.4
+  json_annotation: ^4.9.0
+
+  # HTTP Client
+  dio: ^5.9.0
+  retrofit: ^4.7.1
+
+  # Local Storage
+  shared_preferences: ^2.5.3
+  flutter_secure_storage: ^9.2.4
+  hive_flutter: ^1.1.0
+
+  # Utilities
+  uuid: ^4.5.1
+  equatable: ^2.0.5
+  intl: ^0.20.0
+  fpdart: ^1.1.0
+  
+  # Internationalization
+  flutter_localizations:
+    sdk: flutter
+
+  # UI
+  cupertino_icons: ^1.0.8
+  
+  # Firebase
+  firebase_core: ^4.0.0
+  firebase_auth: ^6.0.1
+  firebase_analytics: ^12.0.0
+  firebase_crashlytics: ^5.0.0
+  firebase_messaging: ^16.0.0
+  
+  # Authentication
+  google_sign_in: ^7.1.1
+  sign_in_with_apple: ^7.0.1
+  
+  # Notifications
+  flutter_local_notifications: ^19.4.0
+  timezone: ^0.10.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+
+  # Code Generation
+  build_runner: ^2.4.13
+  riverpod_generator: ^2.6.4
+  freezed: ^2.5.8
+  json_serializable: ^6.8.0
+  retrofit_generator: ^9.7.0
+
+  # Testing
+  mockito: ^5.4.4
+  mocktail: ^1.0.4
+
+  # Linting
+  very_good_analysis: ^9.0.0
+
+  # Mason for template generation
+  mason: ^0.1.0-dev.58
+
+flutter:
+  uses-material-design: true
+  generate: true

@@ -1,0 +1,174 @@
+# mise configuration for Flutter development
+
+[tools]
+flutter = "latest"
+dart = "latest"
+bun = "latest"
+
+[env]
+FLUTTER_ROOT = "{{env.MISE_DATA_DIR}}/installs/flutter/{{env.MISE_FLUTTER_VERSION}}"
+PATH = "{{env.FLUTTER_ROOT}}/bin:{{env.PATH}}"
+
+[tasks.dev]
+description = "Run app in development mode"
+run = "flutter run --flavor development --target lib/main_development.dart"
+
+[tasks.dev-stg]
+description = "Run app in staging mode"
+run = "flutter run --flavor staging --target lib/main_staging.dart"
+
+[tasks.dev-prod]
+description = "Run app in production mode"
+run = "flutter run --flavor production --target lib/main_production.dart"
+
+[tasks.gen]
+description = "Generate code with build_runner"
+run = "dart run build_runner build --delete-conflicting-outputs"
+
+[tasks.watch]
+description = "Watch and generate code with build_runner"
+run = "dart run build_runner watch --delete-conflicting-outputs"
+
+[tasks.test]
+description = "Run all tests with coverage"
+run = "flutter test --coverage"
+
+[tasks.test-unit]
+description = "Run unit tests"
+run = "flutter test test/unit"
+
+[tasks.test-widget]
+description = "Run widget tests"
+run = "flutter test test/widget"
+
+[tasks.test-integration]
+description = "Run integration tests"
+run = "flutter test integration_test"
+
+[tasks.analyze]
+description = "Run Flutter analyzer"
+run = "flutter analyze"
+
+[tasks.format]
+description = "Format Dart code"
+run = "dart format ."
+
+[tasks.fix]
+description = "Run analyzer and format code"
+run = """
+flutter analyze
+dart format .
+"""
+
+[tasks.clean]
+description = "Clean Flutter project"
+run = """
+flutter clean
+flutter pub get
+"""
+
+[tasks.build-apk-dev]
+description = "Build development APK"
+run = "flutter build apk --flavor development --target lib/main_development.dart"
+
+[tasks.build-apk-stg]
+description = "Build staging APK"
+run = "flutter build apk --flavor staging --target lib/main_staging.dart --release"
+
+[tasks.build-apk-prod]
+description = "Build production APK"
+run = "flutter build apk --flavor production --target lib/main_production.dart --release"
+
+[tasks.build-ios-dev]
+description = "Build development iOS"
+run = "flutter build ios --flavor development --target lib/main_development.dart --no-codesign"
+
+[tasks.build-ios-stg]
+description = "Build staging iOS"
+run = "flutter build ios --flavor staging --target lib/main_staging.dart --release --no-codesign"
+
+[tasks.build-ios-prod]
+description = "Build production iOS"
+run = "flutter build ios --flavor production --target lib/main_production.dart --release --no-codesign"
+
+[tasks.build-web-dev]
+description = "Build development web"
+run = "flutter build web --target lib/main_development.dart"
+
+[tasks.build-web-stg]
+description = "Build staging web"
+run = "flutter build web --target lib/main_staging.dart --release"
+
+[tasks.build-web-prod]
+description = "Build production web"
+run = "flutter build web --target lib/main_production.dart --release"
+
+[tasks.coverage]
+description = "Generate test coverage report"
+run = """
+flutter test --coverage
+genhtml coverage/lcov.info -o coverage/html
+open coverage/html/index.html
+"""
+
+[tasks.upgrade]
+description = "Upgrade Flutter dependencies"
+run = """
+flutter pub upgrade --major-versions
+flutter pub get
+"""
+
+[tasks.outdated]
+description = "Check for outdated packages"
+run = "flutter pub outdated"
+
+[tasks.firebase]
+description = "Configure Firebase for the project"
+run = "flutterfire configure"
+
+[tasks.firebase-dev]
+description = "Configure Firebase for development"
+run = "flutterfire configure --project={{organization}}-dev"
+
+[tasks.firebase-stg]
+description = "Configure Firebase for staging"
+run = "flutterfire configure --project={{organization}}-staging"
+
+[tasks.firebase-prod]
+description = "Configure Firebase for production"
+run = "flutterfire configure --project={{organization}}-prod"
+
+[tasks.icons]
+description = "Generate app icons"
+run = "dart run flutter_launcher_icons"
+
+[tasks.splash]
+description = "Generate splash screen"
+run = "dart run flutter_native_splash:create"
+
+[tasks.setup]
+description = "Initial project setup"
+run = """
+flutter pub get
+dart run build_runner build --delete-conflicting-outputs
+"""
+
+[tasks.pod-install]
+description = "Install iOS pods"
+run = """
+cd ios
+pod install
+cd ..
+"""
+
+[tasks.deep-clean]
+description = "Deep clean and reinstall everything"
+run = """
+flutter clean
+rm -rf ios/Pods ios/Podfile.lock
+rm -rf ~/.pub-cache
+flutter pub cache repair
+flutter pub get
+cd ios && pod install && cd ..
+dart run build_runner build --delete-conflicting-outputs
+"""
